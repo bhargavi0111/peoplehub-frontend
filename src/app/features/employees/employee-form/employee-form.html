@@ -1,132 +1,150 @@
 <div class="mx-auto max-w-4xl space-y-6">
 
-  <div>
-    <h1 class="text-2xl font-bold text-slate-800">Add Employee</h1>
-    <p class="mt-1 text-sm text-slate-500">
-      Enter employee information below.
-    </p>
-  </div>
-
-<form
-  [formGroup]="employeeForm"
-  (ngSubmit)="onSubmit()"
-  class="rounded-xl bg-white p-8 shadow-sm">
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Employee Name
-        </label>
-        <input
-        formControlName="name"
-        type="text"
-        placeholder="Enter full name"
-        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm"
-        />
-
-        <app-form-error [control]="employeeForm.controls.name" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Email Address
-        </label>
-        <input formControlName="email" type="email"
-          placeholder="Enter email"
-          class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500" />
-      
-        <app-form-error [control]="employeeForm.controls.email" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Phone Number
-        </label>
-        <input formControlName="phone" type="tel"
-          placeholder="Enter phone number"
-          class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500" />
-        <app-form-error [control]="employeeForm.controls.phone" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Department
-        </label>
-        <select formControlName="department"
-          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm">
-          <option value="">Select Department</option>
-          <option value="Engineering">Engineering</option>
-          <option value="HR">HR</option>
-          <option value="Finance">Finance</option>
-          <option value="Marketing">Marketing</option>
-        </select>
-        <app-form-error [control]="employeeForm.controls.department" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Designation
-        </label>
-        <input formControlName="designation" type="text"
-          placeholder="Enter designation"
-          class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
-      
-        <app-form-error [control]="employeeForm.controls.designation" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Joining Date
-        </label>
-        <input formControlName="joiningDate" type="date"
-          class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
-        <app-form-error [control]="employeeForm.controls.joiningDate" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Annual Salary (₹)
-        </label>
-        <input formControlName="salary" type="number"
-          placeholder="Enter salary"
-          class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
-        <app-form-error [control]="employeeForm.controls.salary" />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700">
-          Employment Status
-        </label>
-        <select formControlName="status"
-          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm">
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
-        <app-form-error [control]="employeeForm.controls.status" />
-      </div>
-
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">Add Employee</h1>
+        <p class="mt-1 text-sm text-slate-500">
+            Enter employee information below.
+        </p>
     </div>
-
-    <div class="mt-8 flex justify-end gap-3 border-t border-slate-100 pt-6">
-            <button
-        type="button"
-        (click)="employeeForm.reset({
-            name: '',
-            email: '',
-            phone: '',
-            department: '',
-            designation: '',
-            joiningDate: '',
-            salary: 0,
-            status: 'Active'
-        })">
-        Reset
-        </button>
-      <button type="submit"
-        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-        Save Employee
-      </button>
+    @if (successMessage()) {
+    <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
+        {{ successMessage() }}
     </div>
+    }
 
-  </form>
+    @if (errorMessage()) {
+    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        {{ errorMessage() }}
+    </div>
+    }
+    <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="rounded-xl bg-white p-8 shadow-sm">
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Employee Name
+                </label>
+                <input formControlName="name" type="text" placeholder="Enter full name"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
+                <app-form-error [control]="employeeForm.controls.name" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Email Address
+                </label>
+                <input formControlName="email" type="email" placeholder="Enter email"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500" />
+                <app-form-error [control]="employeeForm.controls.email" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Phone Number
+                </label>
+                <input formControlName="phone" type="tel" placeholder="Enter phone number"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500" />
+                <app-form-error [control]="employeeForm.controls.phone" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Department
+                </label>
+
+                <select formControlName="department"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm">
+
+                    <option value="">Select Department</option>
+
+                    @for (department of departments(); track department.id) {
+                    <option [value]="department.id">
+                        {{ department.name }}
+                    </option>
+                    }
+
+                </select>
+
+                @if (isLoadingDepartments()) {
+                <p class="mt-1 text-xs text-slate-500">
+                    Loading departments...
+                </p>
+                }
+
+                @if (departmentError()) {
+                <p class="mt-1 text-xs text-red-600">
+                    {{ departmentError() }}
+                </p>
+                }
+
+                <app-form-error [control]="employeeForm.controls.department" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Designation
+                </label>
+                <input formControlName="designation" type="text" placeholder="Enter designation"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
+                <app-form-error [control]="employeeForm.controls.designation" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Joining Date
+                </label>
+                <input formControlName="joiningDate" type="date"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
+                <app-form-error [control]="employeeForm.controls.joiningDate" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Annual Salary (₹)
+                </label>
+                <input formControlName="salary" type="number" placeholder="Enter salary"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm" />
+                <app-form-error [control]="employeeForm.controls.salary" />
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Employment Status
+                </label>
+                <select formControlName="status"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <app-form-error [control]="employeeForm.controls.status" />
+            </div>
+
+        </div>
+
+        <div class="mt-8 flex justify-end gap-3 border-t border-slate-100 pt-6">
+
+            <button type="button" (click)="employeeForm.reset({
+          name: '',
+          email: '',
+          phone: '',
+          department: '',
+          designation: '',
+          joiningDate: '',
+          salary: 0,
+          status: 'Active'
+        })" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700">
+                Reset
+            </button>
+
+            <button type="submit" [disabled]="isSaving()"
+                class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+
+                {{ isSaving() ? 'Saving...' : 'Save Employee' }}
+
+            </button>
+
+        </div>
+
+    </form>
 </div>
