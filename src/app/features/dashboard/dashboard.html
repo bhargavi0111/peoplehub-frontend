@@ -1,0 +1,130 @@
+
+<div class="space-y-8">
+
+  <!-- Welcome section -->
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">
+      Welcome back, {{ userName }}!
+    </h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Here's an overview of your organization's workforce.
+    </p>
+  </div>
+
+  <!-- Statistics cards -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Total Employees</p>
+      <h2 class="mt-3 text-3xl font-bold text-slate-800">
+        {{ stats().totalEmployees }}
+      </h2>
+      <p class="mt-2 text-xs text-blue-600">Workforce overview</p>
+    </div>
+
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Active Employees</p>
+      <h2 class="mt-3 text-3xl font-bold text-green-600">
+        {{ stats().activeEmployees }}
+      </h2>
+      <p class="mt-2 text-xs text-green-600">Currently working</p>
+    </div>
+
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Inactive Employees</p>
+      <h2 class="mt-3 text-3xl font-bold text-red-500">
+        {{ stats().inactiveEmployees }}
+      </h2>
+      <p class="mt-2 text-xs text-slate-500">Not currently active</p>
+    </div>
+
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Departments</p>
+      <h2 class="mt-3 text-3xl font-bold text-indigo-600">
+        {{ stats().totalDepartments }}
+      </h2>
+      <p class="mt-2 text-xs text-slate-500">Across the organization</p>
+    </div>
+
+  </div>
+
+  <!-- Recent employees - Admin only -->
+  @if (authService.currentUser()?.role === 'Admin') {
+
+    <div class="overflow-hidden rounded-xl bg-white shadow-sm">
+
+      <div class="flex items-center justify-between border-b border-slate-100 p-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Recent Employees</h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Employee information at a glance
+          </p>
+        </div>
+
+        <a routerLink="/employees"
+           class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+          View all
+        </a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-6 py-4">Employee</th>
+              <th class="px-6 py-4">Department</th>
+              <th class="px-6 py-4">Designation</th>
+              <th class="px-6 py-4">Status</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+
+            @for (employee of recentEmployees(); track employee.id) {
+              <tr class="hover:bg-slate-50">
+
+                <td class="px-6 py-4 font-medium text-slate-800">
+                  {{ employee.name }}
+                </td>
+
+                <td class="px-6 py-4 text-slate-600">
+                  {{ employee.department }}
+                </td>
+
+                <td class="px-6 py-4 text-slate-600">
+                  {{ employee.designation }}
+                </td>
+
+                <td class="px-6 py-4">
+                  <span
+                    class="rounded-full px-3 py-1 text-xs font-semibold"
+                    [class.bg-green-100]="employee.status === 'Active'"
+                    [class.text-green-700]="employee.status === 'Active'"
+                    [class.bg-red-100]="employee.status === 'Inactive'"
+                    [class.text-red-700]="employee.status === 'Inactive'"
+                  >
+                    {{ employee.status }}
+                  </span>
+                </td>
+
+              </tr>
+            }
+
+            @if (recentEmployees().length === 0) {
+              <tr>
+                <td colspan="4" class="px-6 py-6 text-center text-slate-500">
+                  No employees found.
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  }
+
+</div>

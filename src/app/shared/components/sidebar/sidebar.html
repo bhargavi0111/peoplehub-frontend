@@ -1,0 +1,39 @@
+
+<aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-slate-900 px-5 py-6 text-white">
+
+  <!-- Brand -->
+  <div class="mb-12 flex shrink-0 items-center gap-3">
+    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-xl font-bold">
+      P
+    </div>
+    <h2 class="text-xl font-bold tracking-wide">PeopleHub</h2>
+  </div>
+
+  <!-- Navigation -->
+  <p class="mb-4 px-3 text-xs font-semibold tracking-widest text-slate-400">
+    MAIN MENU
+  </p>
+
+  <nav class="flex flex-col gap-2">
+
+    @for (item of filteredMenuItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="bg-blue-600 text-white"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="flex items-center gap-4 rounded-lg px-4 py-3 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+      >
+        <span class="w-6 text-center text-xl">{{ item.icon }}</span>
+        <span class="text-sm font-medium">{{ item.label }}</span>
+      </a>
+    }
+
+  </nav>
+
+  <!-- Footer -->
+  <div class="mt-auto border-t border-slate-700 pt-5">
+    <p class="text-xs text-slate-400">HR Management Portal</p>
+    <p class="mt-1 text-xs text-slate-500">Version 1.0</p>
+  </div>
+
+</aside>

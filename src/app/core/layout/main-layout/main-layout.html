@@ -1,0 +1,20 @@
+
+<div class="flex h-screen overflow-hidden bg-slate-100">
+
+  <!-- Sidebar -->
+  <app-sidebar class="hidden shrink-0 md:block" />
+
+  <!-- Main content -->
+  <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+
+    <!-- Header -->
+    <app-header />
+
+    <!-- Routed page content -->
+    <main class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      <router-outlet />
+    </main>
+
+  </div>
+
+</div>

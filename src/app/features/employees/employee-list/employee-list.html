@@ -1,0 +1,394 @@
+
+<div class="space-y-6">
+
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Employees</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Manage your organization's employees.
+      </p>
+    </div>
+
+    @if (isAdmin) {
+      <a
+        routerLink="/employees/add"
+        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+        + Add Employee
+      </a>
+    }
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Search -->
+  <div class="rounded-xl bg-white p-4 shadow-sm">
+    <input
+      type="text"
+      [formControl]="searchControl"
+      placeholder="Search by name, email or department..."
+      class="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+    />
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-4">
+
+    <select
+      [formControl]="departmentControl"
+      class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+      <option value="">All Departments</option>
+
+      @for (department of departments(); track department.id) {
+        <option [value]="department.name">
+          {{ department.name }}
+        </option>
+      }
+    </select>
+
+    <select
+      [formControl]="statusControl"
+      class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+      <option value="">All Statuses</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+
+  </div>
+
+  <!-- Employee Table -->
+  <div class="overflow-hidden rounded-xl bg-white shadow-sm">
+
+    <div class="border-b border-slate-100 p-5">
+      <h2 class="font-bold text-slate-800">Employee Directory</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        {{ employees().length }} employees found
+      </p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+          <tr>
+            <th class="px-6 py-4">Name</th>
+            <th class="px-6 py-4">Email</th>
+            <th class="px-6 py-4">Department</th>
+            <th class="px-6 py-4">Designation</th>
+            <th class="px-6 py-4">Status</th>
+
+            @if (isAdmin) {
+              <th class="px-6 py-4">Actions</th>
+            }
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+
+          @for (employee of employees(); track employee.id) {
+            <tr class="hover:bg-slate-50">
+
+              <td class="px-6 py-4 font-medium text-slate-800">
+                {{ employee.name }}
+              </td>
+
+              <td class="px-6 py-4 text-slate-600">
+                {{ employee.email }}
+              </td>
+
+              <td class="px-6 py-4 text-slate-600">
+                {{ employee.department }}
+              </td>
+
+              <td class="px-6 py-4 text-slate-600">
+                {{ employee.designation }}
+              </td>
+
+              <td class="px-6 py-4">
+                <span
+                  class="rounded-full px-3 py-1 text-xs font-semibold"
+                  [class.bg-green-100]="employee.status === 'Active'"
+                  [class.text-green-700]="employee.status === 'Active'"
+                  [class.bg-red-100]="employee.status === 'Inactive'"
+                  [class.text-red-700]="employee.status === 'Inactive'">
+                  {{ employee.status }}
+                </span>
+              </td>
+
+              @if (isAdmin) {
+                <td class="px-6 py-4">
+                  <div class="flex gap-3">
+
+                    <button
+                      type="button"
+                      (click)="openEditModal(employee)"
+                      class="font-medium text-blue-600 hover:text-blue-800">
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="openDeleteModal(employee)"
+                      class="font-medium text-red-600 hover:text-red-800">
+                      Delete
+                    </button>
+
+                  </div>
+                </td>
+              }
+
+            </tr>
+          }
+
+          @if (employees().length === 0) {
+            <tr>
+              <td
+                [attr.colspan]="isAdmin ? 6 : 5"
+                class="px-6 py-10 text-center text-slate-500">
+                No employees found.
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Employee Modal -->
+  @if (showEditModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
+
+      <div class="my-6 w-full max-w-2xl rounded-xl bg-white shadow-2xl">
+
+        <div class="flex items-center justify-between border-b border-slate-100 p-6">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Edit Employee</h2>
+            <p class="mt-1 text-sm text-slate-500">
+              Update employee information.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            (click)="closeEditModal()"
+            [disabled]="isSaving()"
+            class="text-2xl text-slate-400 hover:text-slate-700">
+            &times;
+          </button>
+        </div>
+
+        <form
+          [formGroup]="employeeForm"
+          (ngSubmit)="updateEmployee()"
+          class="space-y-5 p-6">
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+            <!-- Name -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                formControlName="name"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500">
+              @if (employeeForm.controls.name.touched && employeeForm.controls.name.invalid) {
+                <p class="mt-1 text-xs text-red-500">Name is required.</p>
+              }
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Email *
+              </label>
+              <input
+                type="email"
+                formControlName="email"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500">
+              @if (employeeForm.controls.email.touched && employeeForm.controls.email.invalid) {
+                <p class="mt-1 text-xs text-red-500">Enter a valid email.</p>
+              }
+            </div>
+
+            <!-- Phone -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Phone *
+              </label>
+              <input
+                type="text"
+                formControlName="phone"
+                maxlength="10"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500">
+              @if (employeeForm.controls.phone.touched && employeeForm.controls.phone.invalid) {
+                <p class="mt-1 text-xs text-red-500">Enter a valid 10-digit phone number.</p>
+              }
+            </div>
+
+            <!-- Department -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Department *
+              </label>
+              <select
+                formControlName="departmentId"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-blue-500">
+                <option value="">Select Department</option>
+                @for (department of departments(); track department.id) {
+                  <option [value]="department.id">{{ department.name }}</option>
+                }
+              </select>
+              @if (employeeForm.controls.departmentId.touched && employeeForm.controls.departmentId.invalid) {
+                <p class="mt-1 text-xs text-red-500">Select a department.</p>
+              }
+            </div>
+
+            <!-- Designation -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Designation *
+              </label>
+              <input
+                type="text"
+                formControlName="designation"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500">
+              @if (employeeForm.controls.designation.touched && employeeForm.controls.designation.invalid) {
+                <p class="mt-1 text-xs text-red-500">Designation is required.</p>
+              }
+            </div>
+
+            <!-- Joining Date -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Joining Date *
+              </label>
+              <input
+                type="date"
+                formControlName="joiningDate"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500">
+            </div>
+
+            <!-- Salary -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Salary *
+              </label>
+              <input
+                type="number"
+                formControlName="salary"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500">
+              @if (employeeForm.controls.salary.touched && employeeForm.controls.salary.invalid) {
+                <p class="mt-1 text-xs text-red-500">Enter a valid salary.</p>
+              }
+            </div>
+
+            <!-- Status -->
+            <div>
+              <label class="mb-2 block text-sm font-medium text-slate-700">
+                Status *
+              </label>
+              <select
+                formControlName="status"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-blue-500">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+          </div>
+
+          @if (errorMessage()) {
+            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+
+            <button
+              type="button"
+              (click)="closeEditModal()"
+              [disabled]="isSaving()"
+              class="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="isSaving()"
+              class="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+              {{ isSaving() ? 'Updating...' : 'Update Employee' }}
+            </button>
+
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (showDeleteModal()) {
+    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4">
+
+      <div class="w-full max-w-md rounded-xl bg-white shadow-2xl">
+
+        <div class="p-6 text-center">
+
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-2xl text-red-600">
+            !
+          </div>
+
+          <h2 class="text-xl font-bold text-slate-800">
+            Delete Employee?
+          </h2>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Are you sure you want to delete
+            <span class="font-semibold text-slate-800">
+              {{ employeeToDelete()?.name }}
+            </span>?
+            This action cannot be undone.
+          </p>
+
+          @if (deleteErrorMessage()) {
+            <div class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+              {{ deleteErrorMessage() }}
+            </div>
+          }
+
+        </div>
+
+        <div class="flex justify-center gap-3 border-t border-slate-100 px-6 py-4">
+
+          <button
+            type="button"
+            (click)="closeDeleteModal()"
+            [disabled]="isDeleting()"
+            class="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            (click)="confirmDelete()"
+            [disabled]="isDeleting()"
+            class="rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+            {{ isDeleting() ? 'Deleting...' : 'Yes, Delete' }}
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
