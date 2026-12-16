@@ -1,5 +1,4 @@
-
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:5000/api'
+  production: true,
+  apiUrl: 'https://peoplehub-backend-lc6x.onrender.com/api'
 };
